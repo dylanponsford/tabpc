@@ -169,7 +169,7 @@ def conditional_sample_tabpfn(
     )
     if os.path.exists(output_path) and not overwrite:
         print("Skipping generating existing file:", output_path)
-        return
+        return 2
 
     # Create TabPFN model
     tabpfn_model = unsupervised.TabPFNUnsupervisedModel(
@@ -210,6 +210,7 @@ def conditional_sample_tabpfn(
 
     # Save to csv
     imputed_test_df.to_csv(output_path, index=False)
+    return 0
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate synthetic data using TabPFN in the format expected by the repo")
@@ -250,7 +251,7 @@ if __name__ == "__main__":
                     train_df, test_df, info_file = load_train_test_dataset(dataset)
                     mask = np.load(f"data/{dataset}/masks/rate30/MCAR/test_mask_{repeat_idx}.npy")
                     test_df_masked = test_df.mask(mask)
-                    conditional_sample_tabpfn(
+                    status = conditional_sample_tabpfn(
                         dataset_name=dataset,
                         train_df=train_df,
                         test_df_masked=test_df_masked,
@@ -263,7 +264,8 @@ if __name__ == "__main__":
                         device_idx=args.device_idx
                     )
                     elapsed_time = time.time() - start_time
-                    generation_times[dataset][repeat_idx] = elapsed_time
+                    if status == 0:
+                        generation_times[dataset][repeat_idx] = elapsed_time
                     break
                 except Exception as e:
                     print(f"Error for dataset {dataset} and repeat {repeat_idx}: {e}")
