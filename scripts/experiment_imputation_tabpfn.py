@@ -214,6 +214,8 @@ if __name__ == "__main__":
             if args.use_only_ordinal:
                 method_name += "_only_ordinal"
             # Save timing with method name in filename
+            # TODO: fix to not overwrite time if one already exists
+            # BUG: it will write the time it takes to skip to the next file
             timing_file = os.path.join(output_dir, f"generation_times_{method_name}.json")
             with edit_json(timing_file) as data:
                 data[dataset_split] = elapsed_time
